@@ -1,0 +1,7 @@
+.env
+logs/
+nginx/certs/
+__pycache__/
+*.pyc
+data/*
+!data/.gitkeep
