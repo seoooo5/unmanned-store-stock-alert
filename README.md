@@ -26,7 +26,7 @@
 
 ```bash
 python3 -m storealert demo            # 가상 시간으로 전체 흐름 보기
-python3 -m unittest discover -s tests -v   # 자동 테스트 17개
+python3 -m unittest discover -s tests -v   # 자동 테스트 20개
 ```
 
 ## 실제 환경에서 실행
@@ -78,8 +78,8 @@ python3 -m storealert report         # 알림 지연·누락 계산
 
 ## AI 활용 내역
 
-이 저장소의 초기 코드와 문서는 AI(LLM)의 도움을 받아 작성되었습니다. 팀원은 코드를 직접 읽고 실행·수정하며,
-수정한 내역은 Git 커밋으로 남깁니다. (과목의 AI 활용 규정은 팀이 확인해 이 항목을 갱신할 것)
+이 저장소의 초기 코드와 문서 초안은 AI(LLM)의 도움을 받아 작성했습니다. 팀원은 코드를 직접 읽고 실행·수정하며,
+수정 내역은 Git 커밋과 Pull Request로 남깁니다. 실행과 검증 결과는 팀이 직접 확인한 것만 문서에 기록합니다.
 
 ## 폴더
 
