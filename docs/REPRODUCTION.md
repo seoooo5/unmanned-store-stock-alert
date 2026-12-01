@@ -24,3 +24,20 @@
 
 ## 5. 푸시 알림 자체 제공 여부
 확인 하지 못했음
+
+## ntfy 실행, 구독
+- 확인 날짜: 2026-12-01 / 담당: B
+- Docker 이미지: REPOSITORY:TAG-> binwiederhier/ntfy:latest IMAGE ID: 874299b207a9 
+1. docker compose up -d ntfy
+2. curl http://localhost:8080/v1/health → {"healthy":true,"role":"active"}
+3. .env의 NTFY_TOPIC을 추측하기 어려운 이름으로 변경 (이름은 문서에 쓰지 않았음)
+4. 브라우저에서 http://localhost:8080 열고 토픽 구독, 알림 권한 허용
+5. curl -d "테스트 메시지" http://localhost:8080/(토픽) → 브라우저에 알림 표시
+![ntfy 알림 화면](img/06-ntfy-notification.png)
+
+### HTTPS 필요 여부 확인
+- 시험 조건: (예: localhost로 HTTP 접속)
+- 결과:(알림이 떴다
+
+### 스마트폰 구독
+- 브라우저 구독으로 대체
