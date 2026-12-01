@@ -68,13 +68,17 @@ python3 -m storealert report         # 알림 지연·누락 계산
 
 ## 구성 요소와 라이선스
 
-| 구성 | 역할 | 라이선스 | 비고 |
+라이선스는 각 프로젝트의 GitHub 저장소에서 2026-12-01에 직접 확인했습니다.
+
+| 구성 | 역할 | 라이선스 | 확인한 곳 |
 |---|---|---|---|
-| [Grocy](https://github.com/grocy/grocy) | 재고 관리, REST API | MIT | 팀이 LICENSE 로 재확인 |
-| [ntfy](https://github.com/binwiederhier/ntfy) | 푸시 알림 | Apache 2.0 / GPLv2 | 팀이 LICENSE 로 재확인 |
-| Nginx | HTTPS 리버스 프록시 | 2-clause BSD 계열 | 팀이 LICENSE 로 재확인 |
-| Docker Compose | 통합 실행 | Apache 2.0 | 팀이 LICENSE 로 재확인 |
-| `storealert/` (이 저장소) | 알림 모듈, 시뮬레이터, 검증 도구 | MIT | 팀 작성 |
+| [Grocy](https://github.com/grocy/grocy) | 재고 관리, REST API | MIT | GitHub 저장소 LICENSE (2026-12-01) |
+| [ntfy](https://github.com/binwiederhier/ntfy) | 푸시 알림 | Apache 2.0 / GPLv2 이중 라이선스 | GitHub 저장소 LICENSE, README (2026-12-01) |
+| [Nginx](https://github.com/nginx/nginx) | HTTPS 리버스 프록시 | BSD-2-Clause | GitHub 저장소 LICENSE (2026-12-01) |
+| [Docker Compose](https://github.com/docker/compose) | 통합 실행 | Apache 2.0 | GitHub 저장소 LICENSE (2026-12-01) |
+| `storealert/` (이 저장소) | 알림 모듈, 시뮬레이터, 검증 도구 | MIT | 이 저장소 LICENSE |
+
+Grocy는 LinuxServer.io가 만든 Docker 이미지(`lscr.io/linuxserver/grocy`)로 실행합니다. 이 이미지를 만드는 저장소([linuxserver/docker-grocy](https://github.com/linuxserver/docker-grocy))는 GPL-3.0이고, 이미지 안의 Grocy 자체는 MIT입니다.
 
 ## AI 활용 내역
 
