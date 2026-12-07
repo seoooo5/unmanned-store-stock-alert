@@ -4,8 +4,8 @@
 **랜덤 판매 시뮬레이터**로 "재고가 최소 재고량 이하로 떨어지면 점주 스마트폰에 알림"을 보내는 프로젝트입니다.
 (오픈소스 기초설계 팀 프로젝트, 5조)
 
-> **상태**: 코드는 가짜 서버(메모리)로 만든 자동 테스트와 `demo` 명령으로만 확인했습니다.
-> 실제 Grocy / ntfy 와의 연결은 설치한 환경에서 `docs/RUNBOOK.md` 순서대로 확인해야 합니다.
+> **상태**: 자동 테스트와 `demo` 명령에 더해, 팀원 VM에서 실제 Grocy·ntfy·Nginx 에 연결해 동작을 확인했습니다
+> (확인 순서와 화면은 `docs/REPRODUCTION.md`). 설치 순서는 `docs/RUNBOOK.md` 를 따르세요.
 > 결과는 **시뮬레이션(랜덤 판매) 기반**이며 실제 매장의 효과를 뜻하지 않습니다.
 
 ## 어떻게 동작하나
@@ -17,7 +17,7 @@
 ```
 
 - 바코드 스캔은 구현하지 않습니다. 대신 시뮬레이터가 무작위 상품·수량으로 판매를 흉내 내어 Grocy 재고를 줄입니다.
-- 알림 모듈은 `POLL_INTERVAL_SEC` 마다 Grocy를 조회합니다. **엄밀한 실시간이 아니라 주기적 조회**이므로,
+- 알림 모듈은 `POLL_INTERVAL_SEC`(기본값: ★조회간격★초) 마다 Grocy를 조회합니다. **엄밀한 실시간이 아니라 주기적 조회**이므로,
   알림 지연은 최대 조회 간격만큼 생길 수 있습니다.
 
 ## 1분 체험 (서버 설치 없이)
@@ -25,24 +25,48 @@
 파이썬 3.9 이상만 있으면 됩니다. 외부 라이브러리는 필요 없습니다.
 
 ```bash
-python3 -m storealert demo            # 가상 시간으로 전체 흐름 보기
-python3 -m unittest discover -s tests -v   # 자동 테스트 20개
+python3 -m storealert demo
+python3 -m unittest discover -s tests -v
 ```
+
+- 첫 줄: 가상 시간으로 전체 흐름 보기
+- 둘째 줄: 자동 테스트 ★테스트개수★개
 
 ## 실제 환경에서 실행
 
-자세한 순서는 `docs/RUNBOOK.md` 를 따르세요. 요약:
+새 Ubuntu VM이라면 `docs/RUNBOOK.md` 의 **0. 준비**(Git, Docker Engine 설치, 저장소 받기, .env 만들기)부터 따르세요.
+Docker Desktop 이 아니라 **Docker Engine** 을 설치합니다. 명령은 한 줄에 하나씩 입력합니다.
+
+요약:
 
 ```bash
-cp .env.example .env                 # 값 채우기
-docker compose up -d grocy ntfy      # Grocy, ntfy 먼저 실행
-# Grocy 웹에서 API 키 발급 → .env 의 GROCY_API_KEY 에 입력
-python3 -m storealert check          # 연결 확인
-python3 -m storealert setup-demo     # 데모 상품 6개 등록
-python3 -m storealert watch          # 감시 시작 (터미널 1)
-python3 -m storealert simulate --seed 42   # 랜덤 판매 (터미널 2)
-python3 -m storealert report         # 알림 지연·누락 계산
+cp .env.example .env
+docker compose up -d grocy ntfy
+python3 -m storealert check
+python3 -m storealert setup-demo
+python3 -m storealert watch --interval 10
+python3 -m storealert simulate --seed 42
+python3 -m storealert report
 ```
+
+1. `.env` 를 만들고 `NTFY_TOPIC` 을 추측하기 어려운 이름으로 바꿉니다.
+2. Grocy, ntfy 를 먼저 실행합니다.
+3. Grocy 웹(`http://localhost:9283`)에서 비밀번호를 바꾸고, `/manageapikeys` 에서 API 키를 발급해 `.env` 의 `GROCY_API_KEY` 에 넣습니다.
+4. `check` 로 연결을 확인하고, `setup-demo` 로 데모 상품 6개를 등록합니다.
+5. 터미널 1에서 `watch`, 터미널 2에서 `simulate` 를 실행하고, 끝나면 `report` 로 알림 지연·누락을 계산합니다.
+
+## 데모 상품
+
+`setup-demo` 가 등록하는 상품입니다. 실패하면 Grocy 웹에서 이 표대로 직접 등록합니다.
+
+| 상품 | 최소 재고량 | 처음 재고 |
+|---|---|---|
+| 콜라 | 5 | 12 |
+| 생수 | 10 | 20 |
+| 과자 | 5 | 10 |
+| 라면 | 6 | 12 |
+| 아이스크림 | 8 | 16 |
+| 캔커피 | 4 | 8 |
 
 ## 명령어
 
@@ -55,7 +79,7 @@ python3 -m storealert report         # 알림 지연·누락 계산
 | `simulate [--count N] [--interval 초] [--seed 값]` | 랜덤 판매. seed 가 같으면 같은 순서 |
 | `restock [--amount N]` | 부족/품절 상품 보충 |
 | `watch [--once] [--interval 초]` | 주기적 조회 + 알림 |
-| `report` | 알림 지연 시간, 누락 건수 계산 |
+| `report [--sim-log 파일] [--alert-log 파일]` | 알림 지연 시간, 누락 건수 계산 |
 | `demo` | 서버 없이 전체 흐름 보기 |
 
 ## 알림 규칙
@@ -65,6 +89,13 @@ python3 -m storealert report         # 알림 지연·누락 계산
 3. 같은 상태가 계속되면 반복하지 않음 (`REMIND_AFTER_SEC` 로 재알림 가능)
 4. 재고가 다시 최소 재고량을 넘으면 기록을 지움
 5. ntfy 전송 실패 시 "알렸다"고 기록하지 않아 다음 조회에서 재시도
+
+## 원본과 달라진 점 (팀 개선 기능)
+
+- **권장 보충량 표시**: 재고 부족 알림 끝에 '권장 보충 N개'를 함께 보냅니다.
+  - 계산: ★권장보충량규칙★
+  - 구현: `storealert/alert_logic.py` 의 `build_message`, 테스트: `tests/` 에 추가
+- 원본 Grocy 는 재고 부족을 웹 화면에 표시합니다(`docs/REPRODUCTION.md` B-4). 이 프로젝트는 여기에 ntfy 푸시 알림과 권장 보충량을 더했습니다.
 
 ## 구성 요소와 라이선스
 
@@ -90,6 +121,7 @@ Grocy는 LinuxServer.io가 만든 Docker 이미지(`lscr.io/linuxserver/grocy`)�
 ```
 storealert/   파이썬 패키지 (config, grocy_client, ntfy_client, alert_logic, simulator, watcher, report, cli)
 tests/        자동 테스트
-docs/         RUNBOOK(실행 순서), VERIFICATION(검증 방법), PROPOSAL_CHANGES(제안서와 달라진 점)
+docs/         RUNBOOK(실행 순서), REPRODUCTION(재현 기록), DECISIONS(팀 결정), ENV(VM 환경),
+              VERIFICATION(검증 방법), PROPOSAL_CHANGES(제안서와 달라진 점), img/(스크린샷)
 nginx/        Nginx 설정        scripts/  인증서 생성 스크립트
 ```
