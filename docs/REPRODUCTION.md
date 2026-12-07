@@ -79,3 +79,8 @@
 
 ### 참고
 - C-9가 Merge되면 git pull 후 docker compose up -d --build 로 다시 확인한다.
+
+### 새 VM에서 테스트
+### 결과
+- 성공
+-README.md, RUNBOOK.md 조금 더 상세히 기술하여 수정
