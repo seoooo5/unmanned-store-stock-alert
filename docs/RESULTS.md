@@ -171,3 +171,6 @@ python3 -m storealert report --sim-log data/sim_events.csv --alert-log data/aler
 | 알림이 계속 반복 | `data/alert_state.json` 이 저장되는지(권한/경로) |
 | 인증서 경고 | 실습용 자체 서명이라 정상. 코드에서 https 로 접속할 때만 `VERIFY_TLS=false` |
 
+## 한계
+랜덤 판매는 실제 판매 데이터가 아님 / 알림 지연은 프로그램 로그 기준 / 스마트폰 표시
+시간 미포함 / 상품 6개의 작은 규모 / 현장 확인(인터뷰) 미실시.
