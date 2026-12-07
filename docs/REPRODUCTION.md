@@ -37,7 +37,25 @@
 
 ### HTTPS 필요 여부 확인
 - 시험 조건: (예: localhost로 HTTP 접속)
-- 결과:(알림이 떴다
+- 결과:(알림이 떴다)
 
 ### 스마트폰 구독
 - 브라우저 구독으로 대체
+
+## Nginx HTTPS 접속 (B-8)
+
+- 확인 날짜: 2026-12-07 / 담당: 김경민
+- Nginx를 쓰는 이유: Grocy, ntfy, Nginx, Docker Compose를 설정 파일 하나로 통합하고 HTTPS 접속 환경을 구성해 보는 실습이다.
+- 범위: https://localhost:9443 에서 Grocy 로그인 화면이 뜨는 것까지 
+
+1. sh scripts/make_cert.sh (자체 서명 인증서 생성, nginx/certs/는 Git에 올리지 않음)
+2. nginx.conf의 /ntfy/ 블록 삭제 (Grocy 로그인 화면만 목표라 불필요)
+3. docker compose up -d nginx
+4. 브라우저에서 https://localhost:9443 → '안전하지 않음' 경고 통과 → Grocy 로그인 화면 확인
+![HTTPS로 접속한 Grocy 로그인 화면](img/07-nginx-https.png)
+
+### 막힌 점과 해결
+- 증상: 브라우저에서 https://localhost:9443 접속 시 "Unable to connect"
+- 확인: curl -k -I 결과 302 응답의 Location이 https://localhost/stockoverview (포트 9443 누락)
+- 원인: nginx.conf가 proxy_set_header Host $host 로 포트 없이 Host를 넘겨, Grocy가 포트 없는 주소로 이동시킴
+- 해결: Host를 $http_host 로 바꾸고 proxy_redirect 추가 → Location이 https://localhost:9443/... 로 바뀜
