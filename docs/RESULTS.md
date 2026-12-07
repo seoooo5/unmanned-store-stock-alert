@@ -8,7 +8,6 @@
 | 30 | 8.0 | 20.0 |
 | 60 | 20.0 | 40.0 |
 
-
 ## 확인 소요 시간 (수기 vs 알림)
 ※ 모의 환경에서 한 사람이 측정한 값입니다.
 
@@ -68,12 +67,11 @@ ID  상품          현재    최소    상태
 
 ※ 지연은 프로그램 로그 기준(재고가 줄어든 시각 ~ ntfy 전송 시각)이며
 스마트폰 표시 시각은 포함하지 않는다.
-※ 평균은 3회 전체 건수 기준이다. 회차별 값은 아래 표에 있다.
+※ 평균은 3회 전체 건수 기준이다. 회차별 값은 표로 정리하지 못했다.
 ※ 일부 회차에서 부족 건수가 5건인 이유: 부족 건수가 5건인 회차(10초 2회차, 30초 1·3회차, 60초 2회차)에서는
 과자가 부족 기준(최소 5개) 이하로 내려가지 않았다. 10초 1회차와 2회차의
 sim 로그를 비교하면 판매 내용은 같았으나 과자의 시작 재고가 달랐다
 (1회차 8개, 2회차 10개). 시작 재고가 달랐던 이유는 확인 못함.
-
 
 ## 장애 실험: ntfy 중단 후 재시도 (검증 지표 3)
 
@@ -91,13 +89,6 @@ seed 7, 판매 간격 2초, 판매 15건, 조회 간격 10초, 측정 날짜 202
 
 코드: docs/c-results 브랜치, 커밋 a9f77fc
 
-
-
-
-
-
-코드: docs/c-results 브랜치, 커밋 a9f77fc 
-
 | 항목 | 값 |
 |---|---|
 | ntfy 중단 시각 | 21:20:36 |
@@ -111,75 +102,16 @@ seed 7, 판매 간격 2초, 판매 15건, 조회 간격 10초, 측정 날짜 202
 
 ※ 지연에는 ntfy 중단 시간이 포함되어 있어 조회 간격 실험(10/30/60초)의
 지연과 비교하지 않는다. 프로그램 로그 기준이며 스마트폰 표시 시각은 포함하지 않는다.
+※ 누락 2건의 원인은 확인하지 못했다. 알림 모듈은 ntfy 전송에 실패하면 '알렸다'고 기록하지 않고
+다음 조회에서 다시 보내도록 되어 있다(README 알림 규칙 5). 이전 실험의 알림 상태 파일이 남아 있어
+두 상품이 '이미 알린 상태'로 처리됐을 가능성이 있으나 검증하지 않았다.
 
+## 새 VM 설치 (검증 지표 4)
 
-
-
-
-# 실행 순서 (실제 Grocy / ntfy 연결)
-
-> 이 문서의 명령은 공식 문서 내용을 바탕으로 정리했지만, 작성 환경에서는 실제 서버를 띄워 보지 못했습니다.
-> 각 단계의 "확인" 항목이 통과하는지 직접 보고, 안 되면 Issue 로 기록하세요.
-
-## 0. 준비
-- Ubuntu VM, Docker, Docker Compose 플러그인, Python 3.9+, Git
-
-## 1. Grocy 실행 (원본 재현, Level 2)
-```bash
-docker compose up -d grocy
-```
-확인: 브라우저에서 `http://localhost:9283` → 로그인 화면. 기본 계정은 이미지 문서 기준 `admin / admin`. **바로 비밀번호를 바꾼다.**
-
-## 2. API 키 만들기
-Grocy 웹 → 설정 → "API 키 관리"(`/manageapikeys`) → 키 추가 → `.env` 의 `GROCY_API_KEY` 에 붙여넣기.
-
-## 3. 장소와 수량 단위 확인
-Grocy 에 "장소(location)"와 "수량 단위"가 하나 이상 있어야 `setup-demo` 가 상품을 만들 수 있다. 없으면 웹에서 하나씩 만든다.
-
-## 4. ntfy 실행과 구독
-```bash
-docker compose up -d ntfy
-```
-- 스마트폰 ntfy 앱 또는 브라우저(`http://localhost:8080`)에서 `.env` 의 `NTFY_TOPIC` 과 같은 이름을 구독한다.
-- 스마트폰이 같은 네트워크에서 VM 에 접속할 수 있는지(VM 네트워크 설정)는 환경마다 다르다. 안 되면 브라우저 구독으로 먼저 확인한다.
-
-## 5. 연결 확인
-```bash
-python3 -m storealert check
-python3 -m storealert test-notify     # 구독한 화면에 알림이 와야 함
-```
-
-## 6. 데모 데이터와 시험
-```bash
-python3 -m storealert setup-demo      # 실패하면 Grocy 웹에서 상품 6개를 직접 등록 (이름·최소 재고량은 README 의 표)
-python3 -m storealert status
-```
-상품 생성 API 의 필드는 Grocy 버전에 따라 다를 수 있다. 실패 메시지를 Issue 에 남기고 웹에서 직접 등록해도 된다.
-
-## 7. 알림 시험
-터미널 1: `python3 -m storealert watch --interval 10`
-터미널 2: `python3 -m storealert simulate --seed 42 --interval 5 --count 30`
-→ 재고가 줄다가 최소 재고량 이하가 되면 알림이 온다.
-`python3 -m storealert report` 로 지연/누락 확인. 보충: `python3 -m storealert restock`
-
-## 8. 전체를 Compose 로 (Level 3 통합)
-```bash
-sh scripts/make_cert.sh               # Nginx 용 자체 서명 인증서 (경고가 뜨는 것이 정상)
-docker compose up -d --build
-docker compose --profile sim run --rm simulator
-python3 -m storealert report --sim-log data/sim_events.csv --alert-log data/alert_events.csv
-```
-접속: Grocy `http://localhost:9283`, Nginx 경유 `https://localhost:9443`.
-
-## 문제 해결
-| 증상 | 확인 |
-|---|---|
-| `check` 에서 Grocy 실패 | 주소·포트, API 키, `docker compose ps`, `docker compose logs grocy` |
-| 알림이 안 옴 | 토픽 이름 일치, `test-notify` 먼저, `docker compose logs ntfy` |
-| 알림이 계속 반복 | `data/alert_state.json` 이 저장되는지(권한/경로) |
-| 인증서 경고 | 실습용 자체 서명이라 정상. 코드에서 https 로 접속할 때만 `VERIFY_TLS=false` |
+- 결과: 새 VM에서 README와 RUNBOOK을 따라 설치에 성공했다 (B, 2026-12-07, `docs/REPRODUCTION.md`).
+- 설치 뒤 README와 RUNBOOK을 더 자세히 고쳤다.
+- 걸린 시간, 설치한 사람, 막힌 곳은 기록하지 못했다.
 
 ## 한계
 랜덤 판매는 실제 판매 데이터가 아님 / 알림 지연은 프로그램 로그 기준 / 스마트폰 표시
 시간 미포함 / 상품 6개의 작은 규모 / 현장 확인(인터뷰) 미실시.
-
