@@ -59,3 +59,23 @@
 - 확인: curl -k -I 결과 302 응답의 Location이 https://localhost/stockoverview (포트 9443 누락)
 - 원인: nginx.conf가 proxy_set_header Host $host 로 포트 없이 Host를 넘겨, Grocy가 포트 없는 주소로 이동시킴
 - 해결: Host를 $http_host 로 바꾸고 proxy_redirect 추가 → Location이 https://localhost:9443/... 로 바뀜
+
+## 전체 Docker Compose 실행 (B-9)
+
+- 확인 날짜: 2026-12-07 / 담당: 김경민 / 김경민의 VM
+- 설정 수정: 없음 (docker-compose.yml, Dockerfile 그대로 실행됨)
+- 데모 상품: (setup-demo로 6개 등록 성공)
+- TEST  상품 처리: (그대로 둠)
+
+1. docker compose up -d --build → grocy, ntfy, nginx, alerter 모두 Up
+2. docker compose logs -f alerter → '조회 완료'가 (10초) 간격으로 반복
+   ![alerter 로그](img/07-alerter-log.png)
+3. docker compose --profile sim run --rm simulator → (1분 뒤) 구독 화면에 부족 알림 도착
+   ![부족 알림](img/08-low-stock-alert.png)
+4. ./data 에 sim_events.csv, alert_events.csv 생성 확인
+
+### 막힌 점과 해결
+- 없음
+
+### 참고
+- C-9가 Merge되면 git pull 후 docker compose up -d --build 로 다시 확인한다.
