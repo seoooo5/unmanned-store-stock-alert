@@ -91,7 +91,8 @@ def build_message(alerts):
     lines = []
     for a in alerts:
         label = "품절" if a.level == LEVEL_OUT else "부족"
-        lines.append(f"[{label}] {a.item.name}: {fmt_num(a.item.amount)}개 (최소 {fmt_num(a.item.min_stock)}개)")
+        hint = max(a.item.min_stock * 2 - a.item.amount, 0)
+        lines.append(f"[{label}] {a.item.name}: {fmt_num(a.item.amount)}개 (최소 {fmt_num(a.item.min_stock)}개) 권장 보충 {fmt_num(hint)}개")
     priority = 4 if any_out else 3
     tags = ["rotating_light"] if any_out else ["warning"]
     return title, "\n".join(lines), priority, tags

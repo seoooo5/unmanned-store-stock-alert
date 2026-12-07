@@ -77,6 +77,18 @@ class EngineTest(unittest.TestCase):
         self.assertIn("[부족] 생수: 4개 (최소 10개)", body)
         self.assertEqual(prio, 4)
 
+    def test_message_includes_restock_hint(self):
+        # 콜라 3개, 최소 5개 -> 최소*2 - 현재 = 7
+        alerts = self.engine.evaluate([StockItem(1, "콜라", 3, 5)], 0)
+        title, body, prio, tags = build_message(alerts)
+        self.assertIn("권장 보충 7개", body)
+
+    def test_restock_hint_when_sold_out(self):
+        # 콜라 0개(품절), 최소 5개 -> 5*2 - 0 = 10
+        alerts = self.engine.evaluate([StockItem(1, "콜라", 0, 5)], 0)
+        title, body, prio, tags = build_message(alerts)
+        self.assertIn("권장 보충 10개", body)
+
 
 class WatcherTest(unittest.TestCase):
     def make(self, ntfy):
